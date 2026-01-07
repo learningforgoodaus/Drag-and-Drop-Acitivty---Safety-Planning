@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Safety Planning Activity</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --brand-deep: #513873;
+            --brand-dark: #413659;
+            --brand-accent: #C6B4D9;
+            --brand-muted: #9C7F9D;
+            --brand-light: #F2F2F2;
+            --bg-color: #f6f5f8;
+            --success: #22c55e;
+            --error: #ef4444;
+        }
+
+        body { 
+            font-family: 'Helvetica', 'Arial', sans-serif; 
+            background-color: var(--bg-color);
+            color: var(--brand-dark);
+            min-height: 100vh;
+            margin: 0;
+            padding: 40px 2%;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        /* Top Row: Scenario Containers */
+        .scenario-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+            margin-bottom: 2rem;
+            margin-top: 2rem;
+        }
+
+        .scenario-container {
+            padding: 2.5rem 2rem;
+            border-radius: 1.5rem;
+            border: 1px solid rgba(81, 56, 115, 0.15);
+            min-height: 240px;
+            display: flex;
+            flex-direction: column;
+            align-items: center; 
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+        }
+
+        /* High Contrast Scenarios */
+        .scenario-1 { background-color: #EDE7F6; border-color: #D1C4E9; } 
+        .scenario-2 { background-color: #E3F2FD; border-color: #BBDEFB; } 
+        .scenario-3 { background-color: #F5F5F5; border-color: #E0E0E0; } 
+
+        .scenario-icon {
+            color: var(--brand-deep);
+            margin-bottom: 1.25rem;
+            opacity: 0.9;
+        }
+
+        .scenario-title {
+            color: var(--brand-deep);
+            font-weight: 800;
+            text-transform: uppercase;
+            font-size: 0.7rem;
+            margin-bottom: 1rem;
+            letter-spacing: 1.5px;
+        }
+
+        .scenario-text {
+            font-size: 1rem;
+            line-height: 1.5;
+            font-weight: 600;
+            color: var(--brand-dark);
+        }
+
+        .action-instruction {
+            text-align: center;
+            font-weight: 800;
+            color: var(--brand-deep);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 0.85rem;
+            margin-bottom: 1.5rem;
+            opacity: 0.9;
+        }
+
+        /* Options Row: Draggable Answers */
+        .options-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+            margin-bottom: 3.5rem;
+        }
+
+        .options-column {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .draggable-option {
+            background-color: white;
+            padding: 1.2rem;
+            border-radius: 1rem;
+            border: 2px dotted var(--brand-accent);
+            font-size: 0.9rem;
+            cursor: grab;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+            user-select: none;
+            line-height: 1.4;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .draggable-option:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 15px rgba(81, 56, 115, 0.1);
+            background-color: #fafafa;
+        }
+
+        .draggable-option.dragging {
+            opacity: 0.4;
+            transform: scale(0.98);
+        }
+
+        .draggable-option.correct-placed {
+            background-color: #f0fdf4;
+            border-style: solid;
+            border-color: var(--success);
+            color: #166534;
+            cursor: default;
+            opacity: 0.6;
+            pointer-events: none;
+        }
+
+        .draggable-option.incorrect-flash {
+            animation: shake 0.4s ease;
+            border-color: var(--error);
+            border-style: solid;
+            background-color: #fef2f2;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
+        }
+
+        /* Bottom Central Drop Box */
+        .central-drop-zone {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: white;
+            border: 3px solid var(--brand-accent);
+            border-radius: 2rem;
+            padding: 1.5rem 2rem; 
+            text-align: center;
+            transition: all 0.4s ease;
+            min-height: 120px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 15px 35px rgba(81, 56, 115, 0.04);
+        }
+
+        .central-drop-zone.hover {
+            border-color: var(--brand-deep);
+            background-color: rgba(198, 180, 217, 0.08);
+            transform: scale(1.01);
+        }
+
+        .central-drop-zone.all-complete {
+            border-color: var(--success);
+            background-color: #f0fdf4;
+        }
+
+        .drop-zone-text {
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: var(--brand-deep);
+            letter-spacing: 1px;
+            opacity: 0.5;
+            transition: all 0.3s ease;
+        }
+
+        .all-complete .drop-zone-text {
+            color: #166534;
+            opacity: 1;
+        }
+
+        .feedback-overlay {
+            margin-top: 3rem;
+            padding: 2.5rem;
+            border-radius: 2rem;
+            background-color: white;
+            border: 1px solid var(--brand-deep);
+            text-align: center;
+            display: none;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.05);
+            animation: fadeIn 0.6s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @media (max-width: 1024px) {
+            .scenario-row, .options-row {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+            .scenario-container { min-height: auto; }
+            .options-row { margin-bottom: 2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Scenarios -->
+        <div class="scenario-row">
+            <!-- Scenario 1 -->
+            <div class="scenario-container scenario-1">
+                <div class="scenario-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                </div>
+                <span class="scenario-title">Scenario 1: Performance</span>
+                <p class="scenario-text">A reliable colleague is suddenly late for shifts because their partner "keeps losing the car keys" just as they are leaving.</p>
+            </div>
+            
+            <!-- Scenario 2 -->
+            <div class="scenario-container scenario-2">
+                <div class="scenario-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+                </div>
+                <span class="scenario-title">Scenario 2: Financial</span>
+                <p class="scenario-text">A relative is pressuring an elderly customer to give them access to their bank accounts to "manage" their spending.</p>
+            </div>
+
+            <!-- Scenario 3 -->
+            <div class="scenario-container scenario-3">
+                <div class="scenario-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                </div>
+                <span class="scenario-title">Scenario 3: Stalking</span>
+                <p class="scenario-text">A staff member is worried about stalking because their personal mobile and desk location are in the workplace directory.</p>
+            </div>
+        </div>
+
+        <div class="action-instruction">
+            Drag the most effective safety suggestion for each scenario into the Safety Plan box below
+        </div>
+
+        <!-- Draggable Options -->
+        <div class="options-row">
+            <div class="options-column">
+                <div class="draggable-option" draggable="true" data-scenario="1" data-correct="false">Issue a formal warning to maintain workplace reliability standards.</div>
+                <div class="draggable-option" draggable="true" data-scenario="1" data-correct="true">Offer flexible shift starts to protect their job security and livelihood.</div>
+                <div class="draggable-option" draggable="true" data-scenario="1" data-correct="false">Demand a doctor's certificate for every instance of lateness.</div>
+            </div>
+            <div class="options-column">
+                <div class="draggable-option" draggable="true" data-scenario="2" data-correct="false">Advise the relative to take over the banking to save the customer time.</div>
+                <div class="draggable-option" draggable="true" data-scenario="2" data-correct="false">Immediately grant the request as it is a private family matter.</div>
+                <div class="draggable-option" draggable="true" data-scenario="2" data-correct="true">Suggest keeping account passwords and banking details in a safe, hidden location.</div>
+            </div>
+            <div class="options-column">
+                <div class="draggable-option" draggable="true" data-scenario="3" data-correct="true">Suggest removing their personal details from the public workplace directory.</div>
+                <div class="draggable-option" draggable="true" data-scenario="3" data-correct="false">Keep details public to ensure business continuity and accessibility.</div>
+                <div class="draggable-option" draggable="true" data-scenario="3" data-correct="false">Advise the staff member to handle the stalking outside of work hours.</div>
+            </div>
+        </div>
+
+        <!-- Central Drop Box -->
+        <div id="drop-zone" class="central-drop-zone">
+            <div id="prompt" class="drop-zone-text">BUILD THE SAFETY PLAN HERE</div>
+        </div>
+
+        <div id="completion-feedback" class="feedback-overlay">
+            <h2 class="text-2xl font-bold text-[var(--brand-deep)] mb-4">Challenge Complete</h2>
+            <p class="text-lg leading-relaxed text-gray-800">You have identified the correct safety planning responses. By focusing on <strong>job security</strong>, <strong>privacy</strong>, and <strong>practical anchors</strong>, you help bridge the gap between risk and safety.</p>
+        </div>
+    </div>
+
+    <script>
+        const draggables = document.querySelectorAll('.draggable-option');
+        const dropZone = document.getElementById('drop-zone');
+        const promptText = document.getElementById('prompt');
+        const feedback = document.getElementById('completion-feedback');
+
+        let completedScenarios = new Set();
+        const totalScenarios = 3;
+
+        draggables.forEach(draggable => {
+            draggable.addEventListener('dragstart', () => {
+                if (!draggable.classList.contains('correct-placed')) {
+                    draggable.classList.add('dragging');
+                }
+            });
+
+            draggable.addEventListener('dragend', () => {
+                draggable.classList.remove('dragging');
+            });
+
+            // Touch support
+            draggable.addEventListener('touchstart', (e) => {
+                if (!draggable.classList.contains('correct-placed')) {
+                    draggable.classList.add('dragging');
+                }
+            }, {passive: true});
+
+            draggable.addEventListener('touchend', (e) => {
+                const isDragging = draggable.classList.contains('dragging');
+                draggable.classList.remove('dragging');
+                if (!isDragging) return;
+
+                const touch = e.changedTouches[0];
+                const target = document.elementFromPoint(touch.clientX, touch.clientY);
+                const zone = target ? target.closest('#drop-zone') : null;
+                
+                if (zone) {
+                    handleAction(draggable);
+                }
+            }, {passive: true});
+        });
+
+        dropZone.addEventListener('dragover', e => {
+            e.preventDefault();
+            dropZone.classList.add('hover');
+        });
+
+        dropZone.addEventListener('dragleave', () => {
+            dropZone.classList.remove('hover');
+        });
+
+        dropZone.addEventListener('drop', e => {
+            e.preventDefault();
+            dropZone.classList.remove('hover');
+            const draggingItem = document.querySelector('.dragging');
+            if (draggingItem) handleAction(draggingItem);
+        });
+
+        function handleAction(item) {
+            const scenarioId = item.getAttribute('data-scenario');
+            const isCorrect = item.getAttribute('data-correct') === 'true';
+
+            if (completedScenarios.has(scenarioId)) return;
+
+            if (isCorrect) {
+                completedScenarios.add(scenarioId);
+                item.classList.add('correct-placed');
+                item.setAttribute('draggable', 'false');
+                
+                if (completedScenarios.size < totalScenarios) {
+                    promptText.innerText = "ACCEPTED. NEXT SCENARIO...";
+                    setTimeout(() => {
+                        if (completedScenarios.size < totalScenarios) {
+                            promptText.innerText = "BUILD THE SAFETY PLAN HERE";
+                        }
+                    }, 1200);
+                } else {
+                    dropZone.classList.add('all-complete');
+                    promptText.innerText = "COMPLETED!";
+                    feedback.style.display = 'block';
+                    feedback.scrollIntoView({ behavior: 'smooth' });
+                }
+
+            } else {
+                item.classList.add('incorrect-flash');
+                const oldText = promptText.innerText;
+                promptText.innerText = "TRY A DIFFERENT APPROACH";
+                setTimeout(() => {
+                    item.classList.remove('incorrect-flash');
+                    promptText.innerText = oldText;
+                }, 1000);
+            }
+        }
+    </script>
+</body>
+</html>
